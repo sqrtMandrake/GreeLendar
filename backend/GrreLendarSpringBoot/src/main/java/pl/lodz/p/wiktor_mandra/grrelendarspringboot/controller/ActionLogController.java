@@ -4,6 +4,7 @@ import org.apache.coyote.Response;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Controller;
 import org.springframework.web.bind.annotation.*;
 import pl.lodz.p.wiktor_mandra.grrelendarspringboot.model.ActionLog;
@@ -34,11 +35,13 @@ public class ActionLogController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasRole('GARDENER') or hasRole('USER')")
     public List<ActionLog> getAllActionLogs() {
         return actionLogRepository.findAll();
     }
 
     @PostMapping
+    @PreAuthorize("hasRole('ADMIN') or hasRole('GARDENER') or hasRole('USER')")
     public ResponseEntity<ActionLog> postActionLog(@RequestBody ActionLog actionLog) {
         actionLog.setDate(new Date(System.currentTimeMillis()));
         Long plantId = actionLog.getPlant().getId();
@@ -58,6 +61,7 @@ public class ActionLogController {
     }
 
     @DeleteMapping("/id")
+    @PreAuthorize("hasRole('ADMIN')")
     public ResponseEntity<ActionLog> deleteActionLog(@PathVariable Long id) {
         ActionLog deleteActionLog = actionLogRepository.findById(id).orElse(null);
         if (deleteActionLog == null) {

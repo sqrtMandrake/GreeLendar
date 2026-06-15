@@ -4,6 +4,7 @@ import jakarta.transaction.Transactional;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 import pl.lodz.p.wiktor_mandra.grrelendarspringboot.model.Plant;
 import pl.lodz.p.wiktor_mandra.grrelendarspringboot.model.Room;
@@ -31,11 +32,13 @@ public class PlantController {
     }
 
     @GetMapping
+    @PreAuthorize("hasRole('ADMIN') or hasRole('GARDENER') or hasRole('USER')")
     public List<Plant> getAllPlants() {
         return plantRepository.findAll();
     }
 
-    @PostMapping
+    @PostMapping()
+        @PreAuthorize("hasRole('ADMIN') or hasRole('GARDENER') or hasRole('USER')")
     public ResponseEntity<Plant> postPlant(@RequestBody Plant plant) {
         plant.setCreatedAt(new Date(System.currentTimeMillis()));
 
@@ -62,13 +65,17 @@ public class PlantController {
                 Room savedRoom = roomRepository.save(plant.getRoom());
                 plant.setRoom(savedRoom);
             }
-            
+
         }
+        System.out.println(plant.getRoom().getName());
+        System.out.println(plant.getUser().getUsername());
+        System.out.println(plant.getId());
         plantRepository.save(plant);
         return new ResponseEntity<>(plant, HttpStatus.CREATED);
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasRole('ADMIN') or hasRole('GARDENER')")
     public ResponseEntity<Plant> deletePlant(@PathVariable Long id) {
         Plant deletePlant = plantRepository.findPlantById(id);
         if (deletePlant == null) {

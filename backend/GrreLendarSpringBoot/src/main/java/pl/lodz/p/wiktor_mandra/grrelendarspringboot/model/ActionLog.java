@@ -9,17 +9,21 @@ import java.sql.Date;
 @Entity
 public class ActionLog {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
     private Date date;
+
     @JsonBackReference(value = "ActionLogPlantReference")
     @ManyToOne
     @JoinColumn(name = "plant_id")
     private Plant plant;
-    @JsonBackReference(value = "ActionLogUser   Reference")
+
+    @JsonBackReference(value = "ActionLogUserReference")
     @ManyToOne
     @JoinColumn(name = "user_id")
     private User user;
+
     private PlantAction plantAction;
 
     public void setId(Long id) {

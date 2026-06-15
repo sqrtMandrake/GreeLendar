@@ -4,31 +4,44 @@ import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.NotBlank;
 
 import java.sql.Date;
 import java.util.Set;
 
 @Entity
+@Table(name = "plant")
 public class Plant {
     @Id
-    @GeneratedValue
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", nullable = false, updatable = false)
     private Long id;
+
     private String genus;
+
     private String name;
+
     private Date createdAt;
+
     private Double waterRate;
+
     private Double fertilizerRate;
+
     private Double sprinkleRate;
+
     @OneToMany(cascade = CascadeType.ALL, mappedBy = "plant")
     private Set<Photo> photos;
+
     @JsonBackReference(value = "plantRoomReference")
     @ManyToOne(cascade = { CascadeType.MERGE })
-    @JoinColumn(name = "room_id")
+    @JoinColumn(name = "room_id", nullable = false)
     private Room room;
+
     @JsonManagedReference(value = "ActionLogPlantReference")
-    @OneToMany(mappedBy = "plant", cascade =  CascadeType.ALL)
+    @OneToMany(mappedBy = "plant", cascade = CascadeType.ALL)
     private Set<ActionLog> actionLogs;
-    @ManyToOne
+
+    @ManyToOne(fetch = FetchType.EAGER)
     private User user;
 
     public void setId(Long id) {
